@@ -52,9 +52,10 @@ foreach ($f in "ffmpeg.exe", "ffprobe.exe", "FFMPEG-LICENSE.txt") {
 #    plain cargo (which ships the dev-URL blank page).
 Step "1/4 build main app (tauri build --no-bundle)"
 Set-Location $app
-# Marks this as a release build, whose copies update themselves by default; a copy built
-# from the source any other way leaves that off.
-$env:VITE_PFP_OFFICIAL = "1"
+# Marks this as a release build, whose copies update themselves by default. Only a build
+# given an update key is one (PFP_UPDATE_PUBLIC_KEY, which app/src-tauri/src/update_sig.rs
+# builds in): without it the app refuses every update, so they stay off.
+$env:VITE_PFP_OFFICIAL = if ($env:PFP_UPDATE_PUBLIC_KEY) { "1" } else { "0" }
 npm run tauri build '--' --no-bundle
 $appBuilt = $LASTEXITCODE
 Remove-Item Env:\VITE_PFP_OFFICIAL

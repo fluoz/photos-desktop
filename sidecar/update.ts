@@ -38,7 +38,7 @@ import { join } from "node:path";
 import { Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
 
-const REPO = "gitakoos/photos-desktop";
+const REPO = "fluoz/photos-desktop";
 const UA = { "User-Agent": "PhotosForProton-Updater" };
 
 /** The full installer: what a fresh install and any version without an update installer take. */
@@ -56,6 +56,12 @@ function runningVersion(): string | null {
   const v = process.env.PFP_APP_VERSION ?? "";
   return VERSION_SHAPE.test(v) ? v : null;
 }
+
+/**
+ * Whether the host carries an update key, as it says itself. Without one it refuses every
+ * installer, so none is looked for, whatever an earlier build left the settings at.
+ */
+const updatesOn = () => process.env.PFP_UPDATES === "1";
 
 export type UpdateInfo = {
   tag: string;
@@ -76,6 +82,7 @@ const named = (r: any, name: string) =>
 
 /** The newest published release (prereleases included) that ships an installer. */
 export async function checkUpdate(): Promise<UpdateInfo> {
+  if (!updatesOn()) throw new Error("UPDATES_OFF");
   const res = await fetch(`https://api.github.com/repos/${REPO}/releases?per_page=15`, {
     headers: { Accept: "application/vnd.github+json", ...UA },
   });

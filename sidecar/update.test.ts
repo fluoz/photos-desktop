@@ -37,7 +37,7 @@ const SIGNATURE = [
   "",
 ].join("\n");
 
-const BASE = "https://github.com/gitakoos/photos-desktop/releases/download/v1.2.0";
+const BASE = "https://github.com/fluoz/photos-desktop/releases/download/v1.2.0";
 
 /** The API's answer for one release, with or without a signature beside the installer. */
 function release(withSignature: boolean) {
@@ -70,8 +70,23 @@ function serve(withSignature: boolean, signature: string) {
   return asked;
 }
 
+beforeEach(() => {
+  vi.stubEnv("PFP_UPDATES", "1");
+});
+
 afterEach(() => {
   vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
+});
+
+describe("a build without an update key", () => {
+  it("asks for no update and downloads nothing", async () => {
+    vi.stubEnv("PFP_UPDATES", "0");
+    const asked = serve(true, SIGNATURE);
+    await expect(checkUpdate()).rejects.toThrow("UPDATES_OFF");
+    await expect(downloadUpdate()).rejects.toThrow("UPDATES_OFF");
+    expect(asked).toEqual([]);
+  });
 });
 
 describe("the updater's signature", () => {
@@ -90,6 +105,24 @@ describe("the updater's signature", () => {
     const asked = serve(true, SIGNATURE.replace("version:1.2.0", "version:1.1.9"));
     await expect(downloadUpdate()).rejects.toThrow("BAD_SIGNATURE");
     expect(asked.some((u) => u.endsWith(".exe"))).toBe(false);
+  });
+});
+
+describe("where updates come from", () => {
+  it("is this fork's releases and nowhere else", async () => {
+    const asked = serve(true, SIGNATURE);
+    await checkUpdate();
+    expect(asked).toEqual(["https://api.github.com/repos/fluoz/photos-desktop/releases?per_page=15"]);
+  });
+
+  it("refuses a download from the project this was forked from", async () => {
+    const asked: string[] = [];
+    vi.stubGlobal("fetch", async (url: string) => {
+      asked.push(url);
+      return new Response(JSON.stringify(release(true)).replaceAll("/fluoz/", "/gitakoos/"));
+    });
+    await expect(downloadUpdate()).rejects.toThrow("BAD_ORIGIN");
+    expect(asked).toHaveLength(1);
   });
 });
 

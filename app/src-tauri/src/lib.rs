@@ -1078,6 +1078,8 @@ fn packaged_command(app: &AppHandle) -> Result<Command, String> {
     command.env("SIDECAR_RELEASE", "1");
     // This app's version, so the updater can take the update installer made for it.
     command.env("PFP_APP_VERSION", app.package_info().version.to_string());
+    // Whether this build has an update key; without one the sidecar looks for no update.
+    command.env("PFP_UPDATES", if update_sig::enabled() { "1" } else { "0" });
     // The folder the updater stages the installer in, which `run_updater` launches from.
     // Named here rather than left to each side: Node reads TEMP first and Rust reads TMP
     // first, so where the two differ the installer would land where it is never looked for.

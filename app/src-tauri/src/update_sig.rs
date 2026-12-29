@@ -24,10 +24,11 @@
 //!
 //! The release's sha256 digest only says the file arrived as GitHub holds it, so anyone
 //! able to publish a release could publish an installer with a matching digest. What
-//! this checks instead is a signature made with a key that never leaves the
-//! maintainer's machine (`setup/sign-update.mjs`), in the minisign format, over the
-//! file's BLAKE2b-512 hash. The version sits in the signed comment, so an older signed
-//! installer cannot be replayed as an update either: it has to be newer than this app.
+//! this checks instead is a signature made with the update key, in the minisign format,
+//! over the file's BLAKE2b-512 hash. The public half is built in from
+//! `PFP_UPDATE_PUBLIC_KEY`; a build without it refuses every installer. The version sits
+//! in the signed comment, so an older signed installer cannot be replayed as an update
+//! either: it has to be newer than this app.
 //!
 //! The check reads the installer through a handle that also pins it in place
 //! (`file_hold::hold`), so the file that was checked is the file that runs.
@@ -42,8 +43,22 @@ use std::path::Path;
 use minisign_verify::{PublicKey, Signature};
 use semver::Version;
 
-/// The public half of the update signing key.
-const UPDATE_KEY: &str = "RWSwAiqujmDd0nLz1I4pZntgpQAwmiU7zLI37NrHQ76aG2aYH8ChtkL5";
+/// The public half of the update signing key, given at build time. None is a build that
+/// takes no updates.
+const UPDATE_KEY: Option<&str> = configured(option_env!("PFP_UPDATE_PUBLIC_KEY"));
+
+/// A build system passes a setting nobody made as an empty one.
+const fn configured(key: Option<&'static str>) -> Option<&'static str> {
+    match key {
+        Some(k) if !k.is_empty() => Some(k),
+        _ => None,
+    }
+}
+
+/// Whether this build can take an update at all.
+pub fn enabled() -> bool {
+    UPDATE_KEY.is_some()
+}
 
 /// A minisign signature is four short lines; anything much longer is not one.
 const MAX_SIGNATURE_BYTES: u64 = 4096;
@@ -52,7 +67,8 @@ const MAX_SIGNATURE_BYTES: u64 = 4096;
 /// version it was signed as, which must be newer than `current`. Any failure is a refusal.
 /// The bytes are read from the start of the handle, wherever it was left.
 pub fn verify_installer(installer: &File, signature: &Path, current: &Version) -> Result<Version, String> {
-    verify_with(UPDATE_KEY, installer, signature, current)
+    let key = UPDATE_KEY.ok_or_else(|| "this build has no update key".to_string())?;
+    verify_with(key, installer, signature, current)
 }
 
 fn verify_with(key: &str, installer: &File, signature: &Path, current: &Version) -> Result<Version, String> {
@@ -220,6 +236,23 @@ OA3egpVQxsizklSPjXDxLp22rYJja6Bj1rzLkY1a4NLuTAduYgt6x4RRCSC2uVPew0TxyPfAr63jeqi7
 
     #[test]
     fn the_update_key_reads() {
-        assert!(PublicKey::from_base64(UPDATE_KEY).is_ok());
+        if let Some(key) = UPDATE_KEY {
+            assert!(PublicKey::from_base64(key).is_ok());
+        }
+    }
+
+    #[test]
+    fn an_empty_key_is_no_key() {
+        assert_eq!(configured(None), None);
+        assert_eq!(configured(Some("")), None);
+        assert_eq!(configured(Some(TEST_KEY)), Some(TEST_KEY));
+    }
+
+    /// The versions the fork's releases carry: each build after the last, and a later
+    /// upstream version after them all.
+    #[test]
+    fn fork_builds_order_by_their_number() {
+        assert!(v("1.6.0-fluoz0010") > v("1.6.0-fluoz0009"));
+        assert!(v("1.6.1-fluoz0011") > v("1.6.0-fluoz0010"));
     }
 }
