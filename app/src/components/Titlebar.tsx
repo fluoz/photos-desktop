@@ -70,7 +70,7 @@ export function Titlebar() {
     <div className="titlebar" data-tauri-drag-region>
       <span className="titlebar-title" data-tauri-drag-region>
         <img className={`titlebar-logo ${logo.className}`} src={logo.src} alt="" draggable={false} />
-        Photos for Proton
+        Photos
       </span>
       <WindowButtons />
     </div>

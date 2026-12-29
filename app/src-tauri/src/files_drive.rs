@@ -2553,7 +2553,7 @@ fn get(d: &Drive, request: &Request, segs: &[String], head: bool) -> Answer {
             }
             match hydrated_file(d, &uid, &name, size) {
                 Ok(file) => send_file(request, file, size, &name, time_ms, etag_of(&uid, size)),
-                Err(_) => text(503, "Photos for Proton could not download this photo"),
+                Err(_) => text(503, "Photos could not download this photo"),
             }
         }
         Some(Node::Staged { path, name, time_ms, .. }) => match File::open(&path) {
@@ -3320,8 +3320,8 @@ fn copy(d: &Drive, request: &Request, segs: &[String]) -> Answer {
     relocate(d, request, segs, true)
 }
 
-const EDITS_OFF: &str = "Deleting and renaming in Files is turned off in Photos for Proton";
-const RELIST: &str = "Photos for Proton has restarted: open this folder again first";
+const EDITS_OFF: &str = "Deleting and renaming in Files is turned off in Photos";
+const RELIST: &str = "Photos has restarted: open this folder again first";
 
 /// A sidecar call that changes the library, true when it reports success: a call that
 /// answers per photo (trash, album removal) succeeds only when its one photo did.
@@ -3643,7 +3643,7 @@ fn answer(d: &Arc<Drive>, request: &mut Request) -> Answer {
         return with(r, "Allow", "OPTIONS, GET, HEAD, PROPFIND, PUT, MKCOL, COPY, MOVE, DELETE");
     }
     if !d.live.load(Ordering::SeqCst) {
-        return text(503, "Open and unlock Photos for Proton to reach your photos");
+        return text(503, "Open and unlock Photos to reach your photos");
     }
     match method.as_str() {
         "PROPFIND" => propfind(d, request, &segs),
@@ -3709,7 +3709,7 @@ pub(crate) fn send_notification(title: &str, body: &str) {
     let _: Result<(u32,), _> = proxy.method_call(
         "org.freedesktop.Notifications",
         "Notify",
-        ("Photos for Proton", 0u32, "eu.akoos.photos", title, body, Vec::<String>::new(), hints, -1i32),
+        ("Photos", 0u32, "eu.akoos.photos", title, body, Vec::<String>::new(), hints, -1i32),
     );
 }
 

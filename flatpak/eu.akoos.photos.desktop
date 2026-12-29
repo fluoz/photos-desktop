@@ -1,6 +1,6 @@
 [Desktop Entry]
 Type=Application
-Name=Photos for Proton
+Name=Photos
 GenericName=Photo client
 Comment=Unofficial client for Proton Drive Photos
 Exec=photosforproton %U

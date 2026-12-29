@@ -859,7 +859,7 @@ function App() {
       ) : email && legacy ? (
         <div className="app-content">
           <LoginCard phase="move">
-            <h1 className="login-title">Photos for Proton</h1>
+            <h1 className="login-title">Photos</h1>
             <p className="login-sub">{t("move.title")}</p>
             <form className="login-form" onSubmit={onMove}>
               <p className="login-hint">{t("move.intro")}</p>
@@ -919,7 +919,7 @@ function App() {
       ) : (
         <div className="app-content">
           <LoginCard phase={phase === "protect" ? `protect-${protectStep}` : phase}>
-            <h1 className="login-title">Photos for Proton</h1>
+            <h1 className="login-title">Photos</h1>
             <p className="login-sub">{t("login.subtitle")}</p>
 
             {/* One button for the whole sign-in: it starts it, spins while the browser is

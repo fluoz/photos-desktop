@@ -386,10 +386,10 @@ jobs:
           - Build: [run $GITHUB_RUN_ID]($repo/actions/runs/$GITHUB_RUN_ID)
           - SHA-256 of $INSTALLER: $hash
 
-          Changed from upstream: updates come from this repository instead of the upstream one, and the version is stamped $VERSION.
+          Changed from upstream: the app is named Photos and has its own icon, updates come from this repository instead of the upstream one, and the version is stamped $VERSION.
 
           Licensed under the GPL, version 3. The source is [this commit]($repo/tree/$GITHUB_SHA), also attached below as an archive, with the build steps in .github/workflows/windows-release.yml. The bundled ffmpeg is under the GPL, version 2 or later; its sources and their exact commits are listed in [ffmpeg/build.sh]($repo/blob/$GITHUB_SHA/ffmpeg/build.sh). The licence texts are installed with the app.
           NOTES
 
           gh release create "$TAG" "${files[@]}" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
-            --title "$VERSION (unofficial fork build)" --notes-file "$RUNNER_TEMP/notes.md"
+            --title "Photos $VERSION (unofficial fork build)" --notes-file "$RUNNER_TEMP/notes.md"

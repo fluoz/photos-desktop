@@ -80,6 +80,9 @@ mod file_types;
 
 const VERSION: &str = "1.6.0";
 const PUBLISHER: &str = "Akoos";
+/// What the app was called before. The default install folder keeps it, so an install stays
+/// where it always was, and shortcuts under it are the ones earlier versions made.
+const FORMER_NAME: &str = "Photos for Proton";
 const DATA_DIR_NAME: &str = "eu.akoos.photos.desktop"; // where the app keeps its vault/caches
 
 // The app itself, zipped at build time by build-setup.ps1.
@@ -440,6 +443,44 @@ mod tests {
         assert!(leftovers(&dir).is_empty());
     }
 
+    /// An app and an empty folder for its shortcuts.
+    fn shortcut_place(name: &str) -> (TestPath, PathBuf, PathBuf) {
+        let dir = fake_install(name);
+        let place = dir.join("shortcuts");
+        fs::create_dir_all(&place).unwrap();
+        let exe = dir.join(APP_EXE);
+        (dir, place, exe)
+    }
+
+    #[test]
+    fn a_shortcut_under_the_former_name_becomes_the_one_under_the_present_name() {
+        let (_dir, place, exe) = shortcut_place("shortcut-rename");
+        let (lnk, former) = shortcut_paths(&place);
+        assert!(!has_shortcut(&place));
+        make_shortcut(&former, &exe).unwrap();
+        assert!(has_shortcut(&place));
+        // Twice: the second update finds the present name and keeps it.
+        for _ in 0..2 {
+            place_shortcut(&place, &exe).unwrap();
+            assert!(opens_this_app(&lnk) && !former.exists());
+        }
+        remove_shortcut(&place);
+        assert!(!lnk.exists());
+    }
+
+    #[test]
+    fn someone_elses_photos_shortcut_is_left_alone() {
+        let (_dir, place, exe) = shortcut_place("shortcut-foreign");
+        let (lnk, former) = shortcut_paths(&place);
+        fs::write(&lnk, "a shortcut to Windows' Photos").unwrap();
+        assert!(!has_shortcut(&place));
+        place_shortcut(&place, &exe).unwrap();
+        assert!(former.is_file());
+        remove_shortcut(&place);
+        assert!(!former.exists());
+        assert_eq!(fs::read_to_string(&lnk).unwrap(), "a shortcut to Windows' Photos");
+    }
+
     /// The blocker this guard exists for. `--uninstall` is honoured on any executable
     /// name and a double-click on anything called `uninstall.exe` uninstalls too, so
     /// the folder is just as easily a Downloads folder holding the downloaded
@@ -687,7 +728,7 @@ fn update_state() -> String {
 }
 
 fn default_dir_impl() -> String {
-    local_app_data().join(APP_NAME).to_string_lossy().into_owned()
+    local_app_data().join(FORMER_NAME).to_string_lossy().into_owned()
 }
 
 #[tauri::command]
@@ -901,6 +942,48 @@ fn make_shortcut(lnk: &Path, target: &Path) -> Result<(), String> {
     sl.create_lnk(lnk).map_err(|e| format!("shortcut: {e}"))
 }
 
+/// Whether a shortcut opens this app, by the executable it names. Windows' own app is called
+/// Photos as well, so a `Photos.lnk` may be the user's shortcut to that one or to a folder.
+fn opens_this_app(lnk: &Path) -> bool {
+    let Ok(bytes) = fs::read(lnk) else { return false };
+    let bytes = bytes.to_ascii_lowercase();
+    let holds = |name: &[u8]| bytes.windows(name.len()).any(|w| w == name);
+    let wide: Vec<u8> = APP_EXE.encode_utf16().flat_map(|c| c.to_le_bytes()).collect();
+    holds(APP_EXE.as_bytes()) || holds(&wide)
+}
+
+/// The app's shortcut in `dir` under its present name and under the former one.
+fn shortcut_paths(dir: &Path) -> (PathBuf, PathBuf) {
+    (dir.join(format!("{APP_NAME}.lnk")), dir.join(format!("{FORMER_NAME}.lnk")))
+}
+
+/// Whether the user has the app's shortcut in `dir`, under either name.
+fn has_shortcut(dir: &Path) -> bool {
+    let (lnk, former) = shortcut_paths(dir);
+    former.is_file() || opens_this_app(&lnk)
+}
+
+/// Puts the app's one shortcut in `dir`, in place of one under the former name. Where the
+/// present name is taken by something else, that is left alone and the former name is used.
+fn place_shortcut(dir: &Path, app_exe: &Path) -> Result<(), String> {
+    let (lnk, former) = shortcut_paths(dir);
+    if lnk.exists() && !opens_this_app(&lnk) {
+        return make_shortcut(&former, app_exe);
+    }
+    make_shortcut(&lnk, app_exe)?;
+    let _ = fs::remove_file(&former);
+    Ok(())
+}
+
+/// Takes the app's shortcut out of `dir`, under either name, and nobody else's.
+fn remove_shortcut(dir: &Path) {
+    let (lnk, former) = shortcut_paths(dir);
+    let _ = fs::remove_file(&former);
+    if opens_this_app(&lnk) {
+        let _ = fs::remove_file(&lnk);
+    }
+}
+
 #[cfg(windows)]
 fn write_uninstall_entry(install: &Path, uninstaller: &Path, icon: &Path) -> Result<(), String> {
     use winreg::enums::HKEY_CURRENT_USER;
@@ -1020,10 +1103,10 @@ fn install_impl(
 
     let app_exe = target.join(APP_EXE);
     if desktop {
-        make_shortcut(&desktop_dir().join(format!("{APP_NAME}.lnk")), &app_exe)?;
+        place_shortcut(&desktop_dir(), &app_exe)?;
     }
     if start_menu {
-        make_shortcut(&start_menu_dir().join(format!("{APP_NAME}.lnk")), &app_exe)?;
+        place_shortcut(&start_menu_dir(), &app_exe)?;
     }
     write_uninstall_entry(&target, &uninstaller, &app_exe)?;
     set_show_in_explorer_pref(network_drive);
@@ -1097,15 +1180,13 @@ fn upgrade_impl(install: &Path, relaunch: bool) -> Result<bool, String> {
 
     drop_superseded_exe(install);
 
-    // The four places the old name outlived itself. The shortcuts and the Run entry
-    // are refreshed rather than created: an upgrade may not hand someone a desktop
-    // icon, or a program that starts with Windows, that they did not ask for.
-    for lnk in [
-        desktop_dir().join(format!("{APP_NAME}.lnk")),
-        start_menu_dir().join(format!("{APP_NAME}.lnk")),
-    ] {
-        if lnk.is_file() {
-            let _ = make_shortcut(&lnk, &app_exe);
+    // The places the old executable name outlived itself, and where the shortcuts take the
+    // app's present name. They and the Run entry are refreshed rather than created: an
+    // upgrade may not hand someone a desktop icon, or a program that starts with Windows,
+    // that they did not ask for.
+    for dir in [desktop_dir(), start_menu_dir()] {
+        if has_shortcut(&dir) {
+            let _ = place_shortcut(&dir, &app_exe);
         }
     }
     autostart::repoint(&app_exe);
@@ -1680,7 +1761,7 @@ fn same_dir(a: &Path, b: &Path) -> bool {
 fn check_installation(dir: &Path, registered: Option<&Path>) -> Result<(), &'static str> {
     let carries_app = dir.join(APP_EXE).is_file() || dir.join(LEGACY_APP_EXE).is_file();
     if !carries_app || !dir.join("resources").join("sidecar.exe").is_file() {
-        return Err("This folder is not a Photos for Proton installation, so nothing was removed.");
+        return Err("This folder is not a Photos installation, so nothing was removed.");
     }
     match registered {
         Some(other) if other.exists() && !same_dir(other, dir) => {
@@ -1758,8 +1839,8 @@ fn uninstall_impl(install: &Path) -> Result<(), String> {
     kill_under_dir(install);
     std::thread::sleep(std::time::Duration::from_millis(600));
     // Shortcuts.
-    let _ = fs::remove_file(desktop_dir().join(format!("{APP_NAME}.lnk")));
-    let _ = fs::remove_file(start_menu_dir().join(format!("{APP_NAME}.lnk")));
+    remove_shortcut(&desktop_dir());
+    remove_shortcut(&start_menu_dir());
     // Starting with Windows. Left behind, it points at an exe that is about to stop
     // existing, and every login after this one opens an error about it.
     autostart::remove();

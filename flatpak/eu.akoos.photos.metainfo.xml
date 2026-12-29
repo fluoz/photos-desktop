@@ -3,7 +3,7 @@
   <id>eu.akoos.photos</id>
   <metadata_license>CC0-1.0</metadata_license>
   <project_license>GPL-3.0-only</project_license>
-  <name>Photos for Proton</name>
+  <name>Photos</name>
   <summary>Unofficial client for Proton Drive Photos</summary>
   <description>
     <p>

@@ -382,7 +382,7 @@ fn register_app() {
         else {
             return;
         };
-        let _ = key.set_value("DisplayName", &"Photos for Proton");
+        let _ = key.set_value("DisplayName", &"Photos");
         if let Some(icon) = icon {
             let _ = key.set_value("IconUri", &icon.to_string_lossy().into_owned());
         }

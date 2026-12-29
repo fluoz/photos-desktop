@@ -1,6 +1,6 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "Photos for Proton",
+  "productName": "Photos",
   "version": "1.6.0",
   "identifier": "eu.akoos.photos.desktop",
   "build": {

@@ -107,7 +107,7 @@ pub fn verify(_hwnd: isize, message: &str) -> Verification {
         }
     });
     // The system refuses an empty reason outright.
-    let reason = NSString::from_str(if message.trim().is_empty() { "Photos for Proton" } else { message });
+    let reason = NSString::from_str(if message.trim().is_empty() { "Photos" } else { message });
     unsafe { context.evaluatePolicy_localizedReason_reply(policy, &reason, &reply) };
     // The context stays alive until the answer is in: dropping it would cancel the prompt.
     let answer = rx.recv().unwrap_or(Verification::Failed);

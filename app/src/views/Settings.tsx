@@ -2005,7 +2005,7 @@ export function Settings({
             {category === "about" && (
               <>
                 <div className="st-about">
-                  <div className="st-about-name">Photos for Proton</div>
+                  <div className="st-about-name">Photos</div>
                   <div className="st-about-ver">{version ? `v${version}` : ""}</div>
                 </div>
 

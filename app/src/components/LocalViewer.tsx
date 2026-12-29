@@ -74,7 +74,7 @@ import {
   type Playing,
 } from "../lib/videoPlayback";
 
-const APP_TITLE = "Photos for Proton";
+const APP_TITLE = "Photos";
 
 type Props = {
   /** The file to show. Changing it swaps the viewer over to the new one. */

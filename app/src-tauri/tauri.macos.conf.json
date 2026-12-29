@@ -1,4 +1,5 @@
 {
+  "productName": "Photos for Proton",
   "bundle": {
     "targets": ["app", "dmg"],
     "category": "Photography",

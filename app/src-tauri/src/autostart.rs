@@ -37,8 +37,8 @@
 #[cfg(windows)]
 const RUN_KEY: &str = "Software\\Microsoft\\Windows\\CurrentVersion\\Run";
 
-/// Matches the app's display name, so the entry is recognisable in Task Manager's
-/// startup list rather than reading as something the user did not install.
+/// The name the entry is stored under. It stays what earlier versions wrote, not the app's
+/// present name: a new one would leave theirs behind and lose the choice made with it.
 #[cfg(windows)]
 pub const RUN_VALUE: &str = "Photos for Proton";
 

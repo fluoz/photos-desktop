@@ -2333,17 +2333,17 @@ fn announce_background(app: &AppHandle) {
 #[cfg(target_os = "linux")]
 fn background_texts(lang: &str) -> (&'static str, &'static str, &'static str) {
     match lang {
-        "hu" => ("A Photos for Proton tovább fut", "A Proton Photos elérhető marad a Fájlokban. Az appot az alkalmazások közül nyithatod meg újra, kilépni a fiókmenüből vagy a Háttéralkalmazások közül tudsz.", "A Proton Photos elérhető a Fájlokban"),
-        "de" => ("Photos for Proton läuft weiter", "Proton Photos bleibt in Dateien erreichbar. Über die Anwendungen wieder öffnen; beenden über das Kontomenü oder die Hintergrund-Apps.", "Proton Photos ist in Dateien erreichbar"),
-        "es" => ("Photos for Proton sigue ejecutándose", "Proton Photos sigue disponible en Archivos. Vuelve a abrir la app desde tus aplicaciones; sal desde el menú de la cuenta o desde las aplicaciones en segundo plano.", "Proton Photos está disponible en Archivos"),
-        "fr" => ("Photos for Proton continue de tourner", "Proton Photos reste accessible dans Fichiers. Rouvrez l'app depuis vos applications ; quittez-la depuis le menu du compte ou les applications en arrière-plan.", "Proton Photos est accessible dans Fichiers"),
-        "it" => ("Photos for Proton resta attivo", "Proton Photos resta disponibile in File. Riapri l'app dalle applicazioni; esci dal menu dell'account o dalle app in background.", "Proton Photos è disponibile in File"),
-        "nl" => ("Photos for Proton blijft draaien", "Proton Photos blijft beschikbaar in Bestanden. Open de app opnieuw via je apps; afsluiten via het accountmenu of de achtergrondapps.", "Proton Photos is beschikbaar in Bestanden"),
-        "pl" => ("Photos for Proton działa dalej", "Proton Photos pozostaje dostępne w Plikach. Otwórz aplikację ponownie z listy aplikacji; zakończ ją z menu konta lub z aplikacji w tle.", "Proton Photos jest dostępne w Plikach"),
-        "cs" => ("Photos for Proton běží dál", "Proton Photos zůstává dostupné v Souborech. Aplikaci znovu otevřete ze seznamu aplikací; ukončíte ji v nabídce účtu nebo v aplikacích na pozadí.", "Proton Photos je dostupné v Souborech"),
-        "sk" => ("Photos for Proton beží ďalej", "Proton Photos zostáva dostupné v Súboroch. Aplikáciu znova otvoríte zo zoznamu aplikácií; ukončíte ju v ponuke účtu alebo v aplikáciách na pozadí.", "Proton Photos je dostupné v Súboroch"),
-        "sl" => ("Photos for Proton deluje naprej", "Proton Photos ostane na voljo v Datotekah. Aplikacijo znova odprete med aplikacijami; zaprete jo v meniju računa ali med aplikacijami v ozadju.", "Proton Photos je na voljo v Datotekah"),
-        _ => ("Photos for Proton keeps running", "Proton Photos stays available in Files. Open the app again from your apps; quit from its account menu or from Background Apps.", "Proton Photos is available in Files"),
+        "hu" => ("A Photos tovább fut", "A Proton Photos elérhető marad a Fájlokban. Az appot az alkalmazások közül nyithatod meg újra, kilépni a fiókmenüből vagy a Háttéralkalmazások közül tudsz.", "A Proton Photos elérhető a Fájlokban"),
+        "de" => ("Photos läuft weiter", "Proton Photos bleibt in Dateien erreichbar. Über die Anwendungen wieder öffnen; beenden über das Kontomenü oder die Hintergrund-Apps.", "Proton Photos ist in Dateien erreichbar"),
+        "es" => ("Photos sigue ejecutándose", "Proton Photos sigue disponible en Archivos. Vuelve a abrir la app desde tus aplicaciones; sal desde el menú de la cuenta o desde las aplicaciones en segundo plano.", "Proton Photos está disponible en Archivos"),
+        "fr" => ("Photos continue de tourner", "Proton Photos reste accessible dans Fichiers. Rouvrez l'app depuis vos applications ; quittez-la depuis le menu du compte ou les applications en arrière-plan.", "Proton Photos est accessible dans Fichiers"),
+        "it" => ("Photos resta attivo", "Proton Photos resta disponibile in File. Riapri l'app dalle applicazioni; esci dal menu dell'account o dalle app in background.", "Proton Photos è disponibile in File"),
+        "nl" => ("Photos blijft draaien", "Proton Photos blijft beschikbaar in Bestanden. Open de app opnieuw via je apps; afsluiten via het accountmenu of de achtergrondapps.", "Proton Photos is beschikbaar in Bestanden"),
+        "pl" => ("Photos działa dalej", "Proton Photos pozostaje dostępne w Plikach. Otwórz aplikację ponownie z listy aplikacji; zakończ ją z menu konta lub z aplikacji w tle.", "Proton Photos jest dostępne w Plikach"),
+        "cs" => ("Photos běží dál", "Proton Photos zůstává dostupné v Souborech. Aplikaci znovu otevřete ze seznamu aplikací; ukončíte ji v nabídce účtu nebo v aplikacích na pozadí.", "Proton Photos je dostupné v Souborech"),
+        "sk" => ("Photos beží ďalej", "Proton Photos zostáva dostupné v Súboroch. Aplikáciu znova otvoríte zo zoznamu aplikácií; ukončíte ju v ponuke účtu alebo v aplikáciách na pozadí.", "Proton Photos je dostupné v Súboroch"),
+        "sl" => ("Photos deluje naprej", "Proton Photos ostane na voljo v Datotekah. Aplikacijo znova odprete med aplikacijami; zaprete jo v meniju računa ali med aplikacijami v ozadju.", "Proton Photos je na voljo v Datotekah"),
+        _ => ("Photos keeps running", "Proton Photos stays available in Files. Open the app again from your apps; quit from its account menu or from Background Apps.", "Proton Photos is available in Files"),
     }
 }
 
@@ -2798,7 +2798,7 @@ const VIEWER_WINDOW: &str = "viewer";
 /// The tray flyout.
 const TRAY_POPUP_WINDOW: &str = "tray_popup";
 
-const APP_TITLE: &str = "Photos for Proton";
+const APP_TITLE: &str = "Photos";
 
 /// Show a window the frontend has finished painting, and put it in front.
 ///
@@ -3248,7 +3248,7 @@ fn build_tray(app: &AppHandle) -> tauri::Result<()> {
     TrayIconBuilder::with_id("main")
         .icon(icon)
         .icon_as_template(cfg!(target_os = "macos"))
-        .tooltip("Photos for Proton")
+        .tooltip("Photos")
         .on_tray_icon_event(|tray, event| {
             let app = tray.app_handle();
             match event {

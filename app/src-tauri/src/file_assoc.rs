@@ -48,8 +48,9 @@
 use std::path::Path;
 
 /// The name Explorer shows the app under, and the name the Start Menu and desktop
-/// shortcuts carry.
-pub const APP_NAME: &str = "Photos for Proton";
+/// shortcuts carry. Only a label: Windows' own Photos app has the same one, so nothing is
+/// looked up or taken back by it. That is what `PACK_ID` is for.
+pub const APP_NAME: &str = "Photos";
 
 /// The install's stable identity: the Add/Remove-Programs key, the preferences key,
 /// and the stem the ProgId below is built from. Declared here, with the registration

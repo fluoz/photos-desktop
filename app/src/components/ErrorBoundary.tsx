@@ -68,7 +68,7 @@ export class ErrorBoundary extends Component<Props, State> {
     return (
       <div className="eb-wrap">
         <div className="eb-card">
-          <h1 className="eb-title">Photos for Proton ran into a problem</h1>
+          <h1 className="eb-title">Photos ran into a problem</h1>
           <p className="eb-text">
             The window could not be drawn. Reopening it usually clears this, and nothing
             in your library or on your {isMac ? "Mac" : "PC"} has been changed.

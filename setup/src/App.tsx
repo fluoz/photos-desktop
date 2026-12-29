@@ -27,7 +27,7 @@ import { openUrl } from "@tauri-apps/plugin-opener";
 import logo from "./assets/logo.png";
 
 const VERSION = "1.6.0";
-const APP_NAME = "Photos for Proton";
+const APP_NAME = "Photos";
 
 // Each of these is allow-listed in src-tauri/capabilities/default.json; the opener
 // plugin hands them to the default browser, so the installer window never navigates.
@@ -52,7 +52,7 @@ function Link({ href, children }: { href: string; children: string }) {
 const DISCLAIMER =
   'This is an independent project, not affiliated with, endorsed by, or supported by Proton AG. "Proton" and "Proton Drive" are trademarks of Proton AG.';
 
-// An installer named "Photos for Proton" should never leave the user guessing where it
+// An installer named "Photos" should never leave the user guessing where it
 // came from, so who made it sits in plain view instead of behind a disclosure. The
 // address is spelled out rather than hidden behind the word "Contact": a mailto opens
 // nothing on a machine with no mail client set up, and a reader still needs it then.

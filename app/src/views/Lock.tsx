@@ -98,7 +98,7 @@ export function Lock({
   return (
     <div className="app-content">
       <div className="login-card">
-        <h1 className="login-title">Photos for Proton</h1>
+        <h1 className="login-title">Photos</h1>
         <p className="login-sub">{t("lock.subtitle")}</p>
         {email && <p className="lock-email">{email}</p>}
 

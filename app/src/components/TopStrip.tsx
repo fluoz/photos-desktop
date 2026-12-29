@@ -163,7 +163,7 @@ export const TopStrip = forwardRef<
         <img className={`g-strip-logo ${appLogo.className}`} src={appLogo.src} alt="" draggable={false} />
         {nameFits && (
           <span className="g-strip-name" data-tauri-drag-region>
-            Photos for Proton
+            Photos
           </span>
         )}
       </span>
