@@ -111,8 +111,12 @@ jobs:
             gcc-mingw-w64-x86-64-posix g++-mingw-w64-x86-64-posix binutils-mingw-w64-x86-64
 
       # The script checks every source against its pinned commit; only the network is retried.
+      # git.videolan.org answers with errors at times, so its nv-codec-headers come from the FFmpeg
+      # project's GitHub mirror, which has the same pinned commit.
       - name: Fetch the pinned sources
         run: |
+          git config --global url."https://github.com/FFmpeg/nv-codec-headers.git".insteadOf \
+            "https://git.videolan.org/git/ffmpeg/nv-codec-headers.git"
           for try in 1 2 3; do
             bash ffmpeg/build.sh fetch && exit 0
             rm -rf "$HOME/.cache/photosforproton-ffmpeg"
